@@ -17,18 +17,9 @@
         }
         * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
-        header { background: var(--primary); color: white; padding: 1.5rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: relative; }
+        header { background: var(--primary); color: white; padding: 1.5rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         header h1 { margin: 0; font-size: 1.8rem; }
         header p { margin: 0.5rem 0 0; opacity: 0.9; }
-        .reset-btn {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            background: rgba(255,255,255,0.2);
-            font-size: 0.8rem;
-            padding: 0.4rem 0.8rem;
-        }
-        .reset-btn:hover { background: rgba(255,255,255,0.35); }
         .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
         
         /* Győztes kiemelése */
@@ -123,9 +114,8 @@
 <body>
 
 <header>
-    <h1>SnapVote – Egyetemi Fotópályázat</h1>
-    <p>Töltsd fel a legjobb képedet, kattints a fotókra a teljes nézethez, és szavazz a kedvencedre (1 szavazat/fő)!</p>
-    <button class="reset-btn" onclick="resetStorage()">Adatok alaphelyzetbe</button>
+    <h1>SnapVote – Fotópályázat</h1>
+    <p>Töltsd fel a képedet, kattints a fotókra a teljes nézethez, és szavazz a kedvencedre (1 szavazat/fő)!</p>
 </header>
 
 <div class="container">
@@ -145,17 +135,17 @@
 
     <!-- Feltöltő szekció -->
     <div class="upload-card">
-        <h2>Új fotó nevezése</h2>
+        <h2>Új fotó feltöltése</h2>
         <form id="upload-form" class="form-grid">
-            <input type="text" id="photo-title" placeholder="Fotó címe (pl. Őszi reggel)" required>
+            <input type="text" id="photo-title" placeholder="Fotó címe" required>
             <input type="text" id="photo-author" placeholder="Készítő neve" required>
             <input type="file" id="photo-file" accept="image/*" required>
-            <button type="submit" id="submit-btn">Fotó feltöltése</button>
+            <button type="submit" id="submit-btn">Feltöltés</button>
         </form>
     </div>
 
     <!-- Galéria -->
-    <h2>Nevezett pályaművek</h2>
+    <h2>Feltöltött fotók</h2>
     <div id="gallery" class="gallery"></div>
 </div>
 
@@ -170,37 +160,30 @@
 </div>
 
 <script>
-    // A 8 hibátlanul megjelenő pályamű, pontosan a képekhez illő címekkel
     const defaultPhotos = [
-        { id: 1, title: "1. Pályamű – Őszi virágpiac", author: "Nagy Bence", votes: 9, img: "1.jpg" },
-        { id: 2, title: "2. Pályamű – Arany fények az éjszakában", author: "Szabó Eszter", votes: 24, img: "3.jpg" },
-        { id: 3, title: "3. Pályamű – Tavaszi virágzás", author: "Tóth Márton", votes: 11, img: "4.jpg" },
-        { id: 4, title: "4. Pályamű – Felhők felett", author: "Horváth Dóra", votes: 14, img: "5.jpg" },
-        { id: 5, title: "5. Pályamű – Égre törő formák", author: "Kiss Gábor", votes: 5, img: "6.jpg" },
-        { id: 6, title: "6. Pályamű – Az udvar őrzője", author: "Molnár Petra", votes: 16, img: "7.jpg" },
-        { id: 7, title: "7. Pályamű – Térkő-tesztelő", author: "Varga Levente", votes: 21, img: "8.jpg" },
-        { id: 8, title: "8. Pályamű – Város feletti ibolya", author: "Farkas Zsófia", votes: 18, img: "9.jpg" }
+        { id: 1, title: "Krizantémok", author: "Nagy Bence", votes: 9, img: "1.jpg" },
+        { id: 2, title: "Esti fények", author: "Szabó Eszter", votes: 24, img: "3.jpg" },
+        { id: 3, title: "Cseresznyevirágzás", author: "Tóth Márton", votes: 11, img: "4.jpg" },
+        { id: 4, title: "Felhők felett", author: "Horváth Dóra", votes: 14, img: "5.jpg" },
+        { id: 5, title: "Installáció", author: "Kiss Gábor", votes: 5, img: "6.jpg" },
+        { id: 6, title: "Mecset udvara", author: "Molnár Petra", votes: 16, img: "7.jpg" },
+        { id: 7, title: "Vörös macska", author: "Varga Levente", votes: 21, img: "8.jpg" },
+        { id: 8, title: "Ibolya", author: "Farkas Zsófia", votes: 18, img: "9.jpg" }
     ];
 
-    let photos = JSON.parse(localStorage.getItem('snapvote_photos_v4')) || defaultPhotos;
-    let votedPhotoId = JSON.parse(localStorage.getItem('snapvote_single_vote_v4')) || null;
+    let photos = JSON.parse(localStorage.getItem('snapvote_photos_v5')) || defaultPhotos;
+    let votedPhotoId = JSON.parse(localStorage.getItem('snapvote_single_vote_v5')) || null;
 
     function saveState() {
         try {
-            localStorage.setItem('snapvote_photos_v4', JSON.stringify(photos));
-            localStorage.setItem('snapvote_single_vote_v4', JSON.stringify(votedPhotoId));
+            localStorage.setItem('snapvote_photos_v5', JSON.stringify(photos));
+            localStorage.setItem('snapvote_single_vote_v5', JSON.stringify(votedPhotoId));
             return true;
         } catch (err) {
-            alert("A böngésző helyi tárhelye megtelt! Kattints a jobb felső sarokban az 'Adatok alaphelyzetbe' gombra.");
+            alert("A böngésző helyi tárhelye megtelt.");
             return false;
         }
     }
-
-    window.resetStorage = function() {
-        localStorage.removeItem('snapvote_photos_v4');
-        localStorage.removeItem('snapvote_single_vote_v4');
-        location.reload();
-    };
 
     window.openLightbox = function(id) {
         const photo = photos.find(p => p.id === id);
@@ -258,7 +241,6 @@
         const statusBanner = document.getElementById('vote-status');
         gallery.innerHTML = '';
 
-        // Győztes kiválasztása a legtöbb szavazat alapján
         if (photos.length > 0) {
             const top = [...photos].sort((a, b) => b.votes - a.votes)[0];
             document.getElementById('winner-section').style.display = 'flex';
@@ -270,7 +252,6 @@
             document.getElementById('winner-votes').innerText = `Összesen: ${top.votes} szavazat`;
         }
 
-        // Visszajelző sáv
         if (votedPhotoId !== null) {
             const votedPhoto = photos.find(p => p.id === votedPhotoId);
             if (votedPhoto) {
@@ -281,7 +262,6 @@
             statusBanner.style.display = 'none';
         }
 
-        // Galéria megjelenítése fixen 1-től 8-ig (és utána az újonnan feltöltöttek)
         photos.forEach(photo => {
             const hasVotedAtAll = votedPhotoId !== null;
             const isThisVoted = votedPhotoId === photo.id;
@@ -360,7 +340,7 @@
                 alert("Hiba történt a kép feldolgozása közben. Próbálj meg egy JPG vagy PNG fájlt!");
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerText = 'Fotó feltöltése';
+                submitBtn.innerText = 'Feltöltés';
             }
         }
     });

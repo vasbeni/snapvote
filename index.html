@@ -71,7 +71,7 @@
         /* Galéria */
         .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
         .photo-card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column; }
-        .photo-card img { width: 100%; height: 220px; object-fit: cover; }
+        .photo-card img { width: 100%; height: 240px; object-fit: cover; }
         .photo-info { padding: 1rem; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
         .photo-title { font-weight: bold; font-size: 1.1rem; margin: 0 0 0.25rem; }
         .photo-author { color: var(--muted); font-size: 0.9rem; margin: 0 0 1rem; }
@@ -119,19 +119,26 @@
 </div>
 
 <script>
+    // A 9 saját pályamű (stock fotók eltávolítva)
     const defaultPhotos = [
-        { id: 1, title: "Naplemente a Dunánál", author: "Kovács Anna", votes: 14, img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80" },
-        { id: 2, title: "Városi fények", author: "Nagy Bence", votes: 9, img: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80" },
-        { id: 3, title: "Reggeli kávé", author: "Szabó Eszter", votes: 19, img: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80" }
+        { id: 1, title: "Arany fények az éjszakában", author: "Varga Levente", votes: 24, img: "8.jpg" },
+        { id: 2, title: "Az udvar őrzője", author: "Farkas Zsófia", votes: 21, img: "9.jpg" },
+        { id: 3, title: "Térkő-tesztelő", author: "Kovács Anna", votes: 19, img: "2.jpg" },
+        { id: 4, title: "Felhők felett", author: "Molnár Petra", votes: 16, img: "7.jpg" },
+        { id: 5, title: "Tavaszi virágzás", author: "Horváth Dóra", votes: 14, img: "5.jpg" },
+        { id: 6, title: "Égre törő formák", author: "Tóth Márton", votes: 11, img: "4.jpg" },
+        { id: 7, title: "Kikötői kaland", author: "Nagy Bence", votes: 9, img: "1.jpg" },
+        { id: 8, title: "Őszi virágpiac", author: "Szabó Eszter", votes: 7, img: "3.jpg" },
+        { id: 9, title: "Város feletti ibolya", author: "Kiss Gábor", votes: 5, img: "6.jpg" }
     ];
 
-    let photos = JSON.parse(localStorage.getItem('snapvote_photos')) || defaultPhotos;
-    let votedPhotoId = JSON.parse(localStorage.getItem('snapvote_single_vote')) || null;
+    let photos = JSON.parse(localStorage.getItem('snapvote_photos_v2')) || defaultPhotos;
+    let votedPhotoId = JSON.parse(localStorage.getItem('snapvote_single_vote_v2')) || null;
 
     function saveState() {
         try {
-            localStorage.setItem('snapvote_photos', JSON.stringify(photos));
-            localStorage.setItem('snapvote_single_vote', JSON.stringify(votedPhotoId));
+            localStorage.setItem('snapvote_photos_v2', JSON.stringify(photos));
+            localStorage.setItem('snapvote_single_vote_v2', JSON.stringify(votedPhotoId));
             return true;
         } catch (err) {
             alert("A böngésző helyi tárhelye megtelt! Kattints a jobb felső sarokban az 'Adatok alaphelyzetbe' gombra.");
@@ -140,12 +147,11 @@
     }
 
     window.resetStorage = function() {
-        localStorage.removeItem('snapvote_photos');
-        localStorage.removeItem('snapvote_single_vote');
+        localStorage.removeItem('snapvote_photos_v2');
+        localStorage.removeItem('snapvote_single_vote_v2');
         location.reload();
     };
 
-    // Automatikus képtömörítés, hogy nagy mobilfotók is gond nélkül elférjenek
     function compressImage(file, maxWidth = 800, quality = 0.75) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();

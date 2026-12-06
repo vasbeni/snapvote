@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapVote - Közösségi Fotópályázat</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --gold: #f59e0b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
+        header { background: var(--primary); color: white; padding: 1.5rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        header h1 { margin: 0; font-size: 1.8rem; }
+        header p { margin: 0.5rem 0 0; opacity: 0.9; }
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+        
+        /* Győztes kiemelése */
+        .winner-banner {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .winner-banner img { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 2px solid var(--gold); }
+        .winner-badge { background: var(--gold); color: white; padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: bold; font-size: 0.85rem; display: inline-block; margin-bottom: 0.5rem; }
+
+        /* Feltöltő űrlap */
+        .upload-card { background: var(--card); padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 2rem; }
+        .upload-card h2 { margin-top: 0; font-size: 1.25rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        input[type="text"], input[type="file"] { width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; }
+        button { background: var(--primary); color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 600; transition: background 0.2s; }
+        button:hover { background: var(--primary-dark); }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        /* Galéria */
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .photo-card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column; }
+        .photo-card img { width: 100%; height: 220px; object-fit: cover; }
+        .photo-info { padding: 1rem; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .photo-title { font-weight: bold; font-size: 1.1rem; margin: 0 0 0.25rem; }
+        .photo-author { color: var(--muted); font-size: 0.9rem; margin: 0 0 1rem; }
+        .vote-section { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 0.75rem; }
+        .vote-count { font-weight: bold; font-size: 1.1rem; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SnapVote – Egyetemi Fotópályázat</h1>
+    <p>Töltsd fel a legjobb képedet, és szavazz a közönségdíjas nyertesre!</p>
+</header>
+
+<div class="container">
+    <!-- Aktuális első helyezett -->
+    <div id="winner-section" class="winner-banner" style="display: none;">
+        <img id="winner-img" src="" alt="Győztes fotó">
+        <div>
+            <span class="winner-badge">🏆 JELENLEGI ELSŐ HELYEZETT</span>
+            <h2 id="winner-title" style="margin: 0;">Cím</h2>
+            <p id="winner-author" style="margin: 0.25rem 0; color: #78350f;">Készítő</p>
+            <p id="winner-votes" style="margin: 0; font-weight: bold;">0 szavazat</p>
+        </div>
+    </div>
+
+    <!-- Feltöltő szekció -->
+    <div class="upload-card">
+        <h2>Új fotó nevezése</h2>
+        <form id="upload-form" class="form-grid">
+            <input type="text" id="photo-title" placeholder="Fotó címe (pl. Őszi reggel)" required>
+            <input type="text" id="photo-author" placeholder="Készítő neve" required>
+            <input type="file" id="photo-file" accept="image/*" required>
+            <button type="submit">Fotó feltöltése</button>
+        </form>
+    </div>
+
+    <!-- Galéria -->
+    <h2>Nevezett pályaművek</h2>
+    <div id="gallery" class="gallery"></div>
+</div>
+
+<script>
+    // Kezdeti mintaadatok, ha még üres a tárhely
+    const defaultPhotos = [
+        { id: 1, title: "Naplemente a Dunánál", author: "Kovács Anna", votes: 14, img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80" },
+        { id: 2, title: "Városi fények", author: "Nagy Bence", votes: 9, img: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80" },
+        { id: 3, title: "Reggeli kávé", author: "Szabó Eszter", votes: 19, img: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80" }
+    ];
+
+    let photos = JSON.parse(localStorage.getItem('snapvote_photos')) || defaultPhotos;
+    let votedIds = JSON.parse(localStorage.getItem('snapvote_voted')) || [];
+
+    function saveState() {
+        localStorage.setItem('snapvote_photos', JSON.stringify(photos));
+        localStorage.setItem('snapvote_voted', JSON.stringify(votedIds));
+    }
+
+    function render() {
+        const gallery = document.getElementById('gallery');
+        gallery.innerHTML = '';
+
+        // Rendezés szavazatszám alapján csökkenő sorrendbe
+        const sorted = [...photos].sort((a, b) => b.votes - a.votes);
+
+        // Győztes frissítése
+        if (sorted.length > 0) {
+            const top = sorted[0];
+            document.getElementById('winner-section').style.display = 'flex';
+            document.getElementById('winner-img').src = top.img;
+            document.getElementById('winner-title').innerText = top.title;
+            document.getElementById('winner-author').innerText = `Készítette: ${top.author}`;
+            document.getElementById('winner-votes').innerText = `Összesen: ${top.votes} szavazat`;
+        }
+
+        // Kártyák generálása
+        sorted.forEach(photo => {
+            const hasVoted = votedIds.includes(photo.id);
+            const card = document.createElement('div');
+            card.className = 'photo-card';
+            card.innerHTML = `
+                <img src="${photo.img}" alt="${photo.title}">
+                <div class="photo-info">
+                    <div>
+                        <div class="photo-title">${photo.title}</div>
+                        <div class="photo-author">Készítő: ${photo.author}</div>
+                    </div>
+                    <div class="vote-section">
+                        <span class="vote-count">${photo.votes} szavazat</span>
+                        <button onclick="vote(${photo.id})" ${hasVoted ? 'disabled' : ''}>
+                            ${hasVoted ? 'Szavazva ✓' : 'Szavazok'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            gallery.appendChild(card);
+        });
+    }
+
+    window.vote = function(id) {
+        if (votedIds.includes(id)) return;
+        const photo = photos.find(p => p.id === id);
+        if (photo) {
+            photo.votes++;
+            votedIds.push(id);
+            saveState();
+            render();
+        }
+    };
+
+    document.getElementById('upload-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const title = document.getElementById('photo-title').value;
+        const author = document.getElementById('photo-author').value;
+        const fileInput = document.getElementById('photo-file');
+        const file = fileInput.files[0];
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const newPhoto = {
+                    id: Date.now(),
+                    title: title,
+                    author: author,
+                    votes: 0,
+                    img: event.target.result
+                };
+                photos.push(newPhoto);
+                saveState();
+                render();
+                document.getElementById('upload-form').reset();
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    render();
+</script>
+</body>
+</html>

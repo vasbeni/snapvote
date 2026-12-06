@@ -13,6 +13,7 @@
             --text: #1e293b;
             --muted: #64748b;
             --gold: #f59e0b;
+            --success: #16a34a;
         }
         * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
@@ -36,6 +37,18 @@
         .winner-banner img { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 2px solid var(--gold); }
         .winner-badge { background: var(--gold); color: white; padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: bold; font-size: 0.85rem; display: inline-block; margin-bottom: 0.5rem; }
 
+        /* Szavazat visszajelző sáv */
+        .vote-status-banner {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            display: none;
+        }
+
         /* Feltöltő űrlap */
         .upload-card { background: var(--card); padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 2rem; }
         .upload-card h2 { margin-top: 0; font-size: 1.25rem; }
@@ -44,6 +57,7 @@
         button { background: var(--primary); color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 600; transition: background 0.2s; }
         button:hover { background: var(--primary-dark); }
         button:disabled { background: #94a3b8; cursor: not-allowed; }
+        button.voted-choice { background: var(--success); }
 
         /* Galéria */
         .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
@@ -60,7 +74,7 @@
 
 <header>
     <h1>SnapVote – Egyetemi Fotópályázat</h1>
-    <p>Töltsd fel a legjobb képedet, és szavazz a közönségdíjas nyertesre!</p>
+    <p>Töltsd fel a legjobb képedet, és szavazz a kedvenc pályaművedre (mindenki 1 szavazatot adhat le)!</p>
 </header>
 
 <div class="container">
@@ -74,6 +88,9 @@
             <p id="winner-votes" style="margin: 0; font-weight: bold;">0 szavazat</p>
         </div>
     </div>
+
+    <!-- Szavazás állapotjelző -->
+    <div id="vote-status" class="vote-status-banner"></div>
 
     <!-- Feltöltő szekció -->
     <div class="upload-card">
@@ -92,7 +109,6 @@
 </div>
 
 <script>
-    // Kezdeti mintaadatok, ha még üres a tárhely
     const defaultPhotos = [
         { id: 1, title: "Naplemente a Dunánál", author: "Kovács Anna", votes: 14, img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80" },
         { id: 2, title: "Városi fények", author: "Nagy Bence", votes: 9, img: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=600&q=80" },
@@ -100,18 +116,19 @@
     ];
 
     let photos = JSON.parse(localStorage.getItem('snapvote_photos')) || defaultPhotos;
-    let votedIds = JSON.parse(localStorage.getItem('snapvote_voted')) || [];
+    // Egyetlen szavazott fotó ID-ját tároljuk (null, ha még nem szavazott)
+    let votedPhotoId = JSON.parse(localStorage.getItem('snapvote_single_vote')) || null;
 
     function saveState() {
         localStorage.setItem('snapvote_photos', JSON.stringify(photos));
-        localStorage.setItem('snapvote_voted', JSON.stringify(votedIds));
+        localStorage.setItem('snapvote_single_vote', JSON.stringify(votedPhotoId));
     }
 
     function render() {
         const gallery = document.getElementById('gallery');
+        const statusBanner = document.getElementById('vote-status');
         gallery.innerHTML = '';
 
-        // Rendezés szavazatszám alapján csökkenő sorrendbe
         const sorted = [...photos].sort((a, b) => b.votes - a.votes);
 
         // Győztes frissítése
@@ -124,9 +141,31 @@
             document.getElementById('winner-votes').innerText = `Összesen: ${top.votes} szavazat`;
         }
 
+        // Visszajelző sáv, ha már leadta az egyetlen szavazatát
+        if (votedPhotoId !== null) {
+            const votedPhoto = photos.find(p => p.id === votedPhotoId);
+            if (votedPhoto) {
+                statusBanner.style.display = 'block';
+                statusBanner.innerText = `✓ Már leadtad a szavazatodat erre a képre: „${votedPhoto.title}”. Egy felhasználó csak egy fotóra szavazhat.`;
+            }
+        } else {
+            statusBanner.style.display = 'none';
+        }
+
         // Kártyák generálása
         sorted.forEach(photo => {
-            const hasVoted = votedIds.includes(photo.id);
+            const hasVotedAtAll = votedPhotoId !== null;
+            const isThisVoted = votedPhotoId === photo.id;
+            
+            let buttonText = 'Szavazok';
+            let buttonClass = '';
+            if (isThisVoted) {
+                buttonText = 'Erre szavaztál ✓';
+                buttonClass = 'voted-choice';
+            } else if (hasVotedAtAll) {
+                buttonText = 'Már szavaztál';
+            }
+
             const card = document.createElement('div');
             card.className = 'photo-card';
             card.innerHTML = `
@@ -138,8 +177,8 @@
                     </div>
                     <div class="vote-section">
                         <span class="vote-count">${photo.votes} szavazat</span>
-                        <button onclick="vote(${photo.id})" ${hasVoted ? 'disabled' : ''}>
-                            ${hasVoted ? 'Szavazva ✓' : 'Szavazok'}
+                        <button class="${buttonClass}" onclick="vote(${photo.id})" ${hasVotedAtAll ? 'disabled' : ''}>
+                            ${buttonText}
                         </button>
                     </div>
                 </div>
@@ -149,11 +188,11 @@
     }
 
     window.vote = function(id) {
-        if (votedIds.includes(id)) return;
+        if (votedPhotoId !== null) return; // Ha már szavazott bármire, nem engedi újra
         const photo = photos.find(p => p.id === id);
         if (photo) {
             photo.votes++;
-            votedIds.push(id);
+            votedPhotoId = id;
             saveState();
             render();
         }

@@ -170,26 +170,25 @@
 </div>
 
 <script>
-    // Sorban 1.jpg-től 9.jpg-ig jelennek meg
+    // A 8 hibátlanul megjelenő pályamű, pontosan a képekhez illő címekkel
     const defaultPhotos = [
-        { id: 1, title: "1. Pályamű – Kikötői kaland", author: "Nagy Bence", votes: 9, img: "1.jpg" },
-        { id: 2, title: "2. Pályamű – Térkő-tesztelő", author: "Kovács Anna", votes: 19, img: "2.jpg" },
-        { id: 3, title: "3. Pályamű – Őszi virágpiac", author: "Szabó Eszter", votes: 7, img: "3.jpg" },
-        { id: 4, title: "4. Pályamű – Égre törő formák", author: "Tóth Márton", votes: 11, img: "4.jpg" },
-        { id: 5, title: "5. Pályamű – Tavaszi virágzás", author: "Horváth Dóra", votes: 14, img: "5.jpg" },
-        { id: 6, title: "6. Pályamű – Város feletti ibolya", author: "Kiss Gábor", votes: 5, img: "6.jpg" },
-        { id: 7, title: "7. Pályamű – Felhők felett", author: "Molnár Petra", votes: 16, img: "7.jpg" },
-        { id: 8, title: "8. Pályamű – Arany fények az éjszakában", author: "Varga Levente", votes: 24, img: "8.jpg" },
-        { id: 9, title: "9. Pályamű – Az udvar őrzője", author: "Farkas Zsófia", votes: 21, img: "9.jpg" }
+        { id: 1, title: "1. Pályamű – Őszi virágpiac", author: "Nagy Bence", votes: 9, img: "1.jpg" },
+        { id: 2, title: "2. Pályamű – Arany fények az éjszakában", author: "Szabó Eszter", votes: 24, img: "3.jpg" },
+        { id: 3, title: "3. Pályamű – Tavaszi virágzás", author: "Tóth Márton", votes: 11, img: "4.jpg" },
+        { id: 4, title: "4. Pályamű – Felhők felett", author: "Horváth Dóra", votes: 14, img: "5.jpg" },
+        { id: 5, title: "5. Pályamű – Égre törő formák", author: "Kiss Gábor", votes: 5, img: "6.jpg" },
+        { id: 6, title: "6. Pályamű – Az udvar őrzője", author: "Molnár Petra", votes: 16, img: "7.jpg" },
+        { id: 7, title: "7. Pályamű – Térkő-tesztelő", author: "Varga Levente", votes: 21, img: "8.jpg" },
+        { id: 8, title: "8. Pályamű – Város feletti ibolya", author: "Farkas Zsófia", votes: 18, img: "9.jpg" }
     ];
 
-    let photos = JSON.parse(localStorage.getItem('snapvote_photos_v3')) || defaultPhotos;
-    let votedPhotoId = JSON.parse(localStorage.getItem('snapvote_single_vote_v3')) || null;
+    let photos = JSON.parse(localStorage.getItem('snapvote_photos_v4')) || defaultPhotos;
+    let votedPhotoId = JSON.parse(localStorage.getItem('snapvote_single_vote_v4')) || null;
 
     function saveState() {
         try {
-            localStorage.setItem('snapvote_photos_v3', JSON.stringify(photos));
-            localStorage.setItem('snapvote_single_vote_v3', JSON.stringify(votedPhotoId));
+            localStorage.setItem('snapvote_photos_v4', JSON.stringify(photos));
+            localStorage.setItem('snapvote_single_vote_v4', JSON.stringify(votedPhotoId));
             return true;
         } catch (err) {
             alert("A böngésző helyi tárhelye megtelt! Kattints a jobb felső sarokban az 'Adatok alaphelyzetbe' gombra.");
@@ -198,8 +197,8 @@
     }
 
     window.resetStorage = function() {
-        localStorage.removeItem('snapvote_photos_v3');
-        localStorage.removeItem('snapvote_single_vote_v3');
+        localStorage.removeItem('snapvote_photos_v4');
+        localStorage.removeItem('snapvote_single_vote_v4');
         location.reload();
     };
 
@@ -282,7 +281,7 @@
             statusBanner.style.display = 'none';
         }
 
-        // Galéria megjelenítése fixen 1-től 9-ig (és utána az újonnan feltöltöttek)
+        // Galéria megjelenítése fixen 1-től 8-ig (és utána az újonnan feltöltöttek)
         photos.forEach(photo => {
             const hasVotedAtAll = votedPhotoId !== null;
             const isThisVoted = votedPhotoId === photo.id;
